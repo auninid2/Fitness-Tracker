@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "19006:19006"
+    environment:
+      - REACT_NATIVE_PACKAGER_HOSTNAME=localhost
+    volumes:
+      - ./frontend:/app
+    command: npm start
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://user:password@db:5432/fitness_tracker
+      - JWT_SECRET=your_jwt_secret
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+    command: go run cmd/server/main.go
+
+  db:
+    image: postgres:latest
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=fitness_tracker
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
